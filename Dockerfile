@@ -1,7 +1,7 @@
 # ==========================================================
 # CONFIGURATION
 # ==========================================================
-ARG PHP_VERSION=8.4
+ARG PHP_VERSION=8.5
 ARG DEBIAN_VERSION=bookworm
 ARG PHP_NAME=cli
 ARG MICROSOFT_PACKAGE_URL=https://packages.microsoft.com
@@ -31,7 +31,8 @@ ARG MICROSOFT_OS_PACKAGE
 ARG MICROSOFT_SQLSRV_VERSION
 ARG MICROSOFT_ODBCSQL_NAME
 
-RUN apt-get -y update && apt-get -y install --no-install-recommends \
+RUN apt-get -y update && apt-get -y upgrade
+RUN apt-get -y install --no-install-recommends \
     gnupg \
     zip \
     unzip \
@@ -58,7 +59,7 @@ RUN apt-get -y update && apt-get -y install --no-install-recommends \
     $PHPIZE_DEPS
 
 RUN ACCEPT_EULA=Y apt-get install -y --no-install-recommends $MICROSOFT_ODBCSQL_NAME
-RUN rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+RUN apt-get -y clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # install pie
 RUN curl -fL --output /tmp/pie.phar https://github.com/php/pie/releases/latest/download/pie.phar
@@ -84,8 +85,7 @@ RUN docker-php-ext-install -j"$(nproc)" \
     pcntl \
     gd \
     pgsql \
-    sockets \
-    opcache
+    sockets
 
 # install additional extensions
 RUN pie install microsoft/sqlsrv:$MICROSOFT_SQLSRV_VERSION --no-dev --no-interaction \
@@ -115,7 +115,8 @@ COPY --from=builder $MICROSOFT_KEYS_PATH $MICROSOFT_KEYS_PATH
 COPY --from=builder $MICROSOFT_RELEASE_PACKAGE_PATH $MICROSOFT_RELEASE_PACKAGE_PATH
 
 # Install runtime dependencies only
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get -y update && apt-get -y upgrade
+RUN apt-get install -y --no-install-recommends \
     tzdata \
     ca-certificates \
     libfreetype6 \
@@ -135,7 +136,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     poppler-utils
 
 RUN ACCEPT_EULA=Y apt-get install -y --no-install-recommends $MICROSOFT_ODBCSQL_NAME
-RUN rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+RUN apt-get -y clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # Copy composer
 COPY --from=composer /usr/bin/composer /usr/bin/composer
