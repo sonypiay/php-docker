@@ -3,7 +3,7 @@
 # ==========================================================
 ARG PHP_VERSION=8.4
 ARG DEBIAN_VERSION=bookworm
-ARG PHP_NAME=fpm
+ARG PHP_NAME=cli
 ARG MICROSOFT_PACKAGE_URL=https://packages.microsoft.com
 ARG MICROSOFT_KEYS_PATH=/usr/share/keyrings/microsoft-prod.gpg
 ARG MICROSOFT_RELEASE_PACKAGE_PATH=/etc/apt/sources.list.d/mssql-release.list
@@ -147,20 +147,8 @@ COPY --from=builder /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions
 COPY --from=builder /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 
 # PHP Configuration
-COPY phpconf/php.ini ${PHP_INI_DIR}/php.ini
-
-# PHP-FPM Configuration
-COPY phpconf/www.conf ${PHP_FPM_DIR}/www.conf
-    
-WORKDIR ${PHP_INI_DIR}
+COPY ./php.ini ${PHP_INI_DIR}/php.ini
 
 RUN mkdir -p ${PHP_INI_DIR}/session
-RUN chown -R www-data:www-data ${PHP_INI_DIR}/session
 RUN mkdir -p ${PHP_INI_DIR}/temp
-RUN chown -R www-data:www-data ${PHP_INI_DIR}/temp
 RUN mkdir -p ${PHP_INI_DIR}/opcache
-RUN chown -R www-data:www-data ${PHP_INI_DIR}/opcache
-
-EXPOSE 9000
-
-CMD ["php-fpm"]
