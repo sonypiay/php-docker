@@ -1,7 +1,7 @@
 # ==========================================================
 # CONFIGURATION
 # ==========================================================
-ARG PHP_VERSION=8.2
+ARG PHP_VERSION=8.1
 ARG DEBIAN_VERSION=bookworm
 ARG PHP_NAME=cli
 ARG MICROSOFT_PACKAGE_URL=https://packages.microsoft.com
