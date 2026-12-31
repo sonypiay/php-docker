@@ -1,7 +1,7 @@
 # ==========================================================
 # CONFIGURATION
 # ==========================================================
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.3
 ARG DEBIAN_VERSION=bookworm
 ARG PHP_NAME=cli
 ARG MICROSOFT_PACKAGE_URL=https://packages.microsoft.com
@@ -85,7 +85,8 @@ RUN docker-php-ext-install -j"$(nproc)" \
     pcntl \
     gd \
     pgsql \
-    sockets
+    sockets \
+    opcache
 
 # install additional extensions
 RUN pie install microsoft/sqlsrv:$MICROSOFT_SQLSRV_VERSION --no-dev --no-interaction \
