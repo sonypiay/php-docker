@@ -1,14 +1,14 @@
 # ==========================================================
 # CONFIGURATION
 # ==========================================================
-ARG PHP_VERSION=8.3
+ARG PHP_VERSION=8.2
 ARG DEBIAN_VERSION=bookworm
 ARG PHP_NAME=fpm
 ARG MICROSOFT_PACKAGE_URL=https://packages.microsoft.com
 ARG MICROSOFT_KEYS_PATH=/usr/share/keyrings/microsoft-prod.gpg
 ARG MICROSOFT_RELEASE_PACKAGE_PATH=/etc/apt/sources.list.d/mssql-release.list
 ARG MICROSOFT_OS_PACKAGE=debian/12
-ARG MICROSOFT_SQLSRV_VERSION=5.13.3
+ARG MICROSOFT_SQLSRV_VERSION=5.12.0
 ARG MICROSOFT_ODBCSQL_NAME=msodbcsql17
 
 # ==========================================================
@@ -87,13 +87,20 @@ RUN docker-php-ext-install -j"$(nproc)" \
     sockets \
     opcache
 
-# install additional extensions
-RUN pie install microsoft/sqlsrv:$MICROSOFT_SQLSRV_VERSION --no-dev --no-interaction \
-    && pie install microsoft/pdo_sqlsrv:$MICROSOFT_SQLSRV_VERSION --no-dev --no-interaction \
-    && pie install imagick/imagick --no-dev --no-interaction \
-    && pie install phpredis/phpredis --no-dev --no-interaction \
-    && pie install php-memcached/php-memcached --no-dev --no-interaction \
-    && pie install apcu/apcu --no-dev --no-interaction
+# install additional php extensions
+RUN pecl install redis \
+    && pecl install imagick \
+    && pecl install sqlsrv-$MICROSOFT_SQLSRV_VERSION \
+    && pecl install pdo_sqlsrv-$MICROSOFT_SQLSRV_VERSION \
+    && pecl install memcached \
+    && pecl install apcu \
+    && docker-php-ext-enable \
+        imagick \
+        redis \
+        sqlsrv \
+        pdo_sqlsrv \
+        memcached \
+        apcu
 
 # ==========================================================
 # STAGE 2: PRODUCTION
